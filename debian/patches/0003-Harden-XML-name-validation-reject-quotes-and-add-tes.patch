@@ -1,0 +1,50 @@
+From 02d78e3bf009b479b9d20415cf4c81a5225dc6a0 Mon Sep 17 00:00:00 2001
+From: Martin Blech <78768+martinblech@users.noreply.github.com>
+Date: Mon, 8 Sep 2025 11:28:38 -0700
+Subject: Harden XML name validation: reject quotes and '='; add tests
+
+---
+ tests/test_dicttoxml.py | 14 ++++++++++++++
+ xmltodict.py            |  4 ++++
+ 2 files changed, 18 insertions(+)
+
+diff --git a/tests/test_dicttoxml.py b/tests/test_dicttoxml.py
+index 2e74949..9830e2a 100644
+--- a/tests/test_dicttoxml.py
++++ b/tests/test_dicttoxml.py
+@@ -305,3 +305,17 @@ xmlns:b="http://b.com/"><x a:attr="val">1</x><a:y>2</a:y><b:z>3</b:z></root>'''
+         # Whitespace
+         with self.assertRaises(ValueError):
+             unparse({"a": {"@xmlns": {"bad prefix": "http://e/"}}}, full_document=False)
++
++    def test_rejects_names_with_quotes_and_equals(self):
++        # Element names
++        for name in ['a"b', "a'b", "a=b"]:
++            with self.assertRaises(ValueError):
++                unparse({name: "x"}, full_document=False)
++        # Attribute names
++        for name in ['@a"b', "@a'b", "@a=b"]:
++            with self.assertRaises(ValueError):
++                unparse({"a": {name: "x"}}, full_document=False)
++        # xmlns prefixes
++        for prefix in ['a"b', "a'b", "a=b"]:
++            with self.assertRaises(ValueError):
++                unparse({"a": {"@xmlns": {prefix: "http://e/"}}}, full_document=False)
+diff --git a/xmltodict.py b/xmltodict.py
+index 3531169..788017f 100755
+--- a/xmltodict.py
++++ b/xmltodict.py
+@@ -416,6 +416,10 @@ def _validate_name(value, kind):
+         raise ValueError(f'Invalid {kind} name: "<" or ">" not allowed')
+     if "/" in value:
+         raise ValueError(f'Invalid {kind} name: "/" not allowed')
++    if '"' in value or "'" in value:
++        raise ValueError(f"Invalid {kind} name: quotes not allowed")
++    if "=" in value:
++        raise ValueError(f'Invalid {kind} name: "=" not allowed')
+     if any(ch.isspace() for ch in value):
+         raise ValueError(f"Invalid {kind} name: whitespace not allowed")
+ 
+-- 
+2.47.3
+

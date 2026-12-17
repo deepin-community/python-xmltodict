@@ -3,11 +3,11 @@ Upstream-Name: xmltodict
 Source: https://github.com/martinblech/xmltodict
 
 Files: *
-Copyright: 2012-2018 Martin Blech <martinblech@gmail.com>
+Copyright: 2012-2022 Martin Blech <martinblech@gmail.com>
 License: MIT
 
 Files: debian/*
-Copyright: 2014-2018 Sebastien Badia <seb@sebian.fr>
+Copyright: 2014-2022 Sebastien Badia <seb@sebian.fr>
 License: MIT
 Comment: the Debian packaging is licensed under the same terms as the original package.
 
